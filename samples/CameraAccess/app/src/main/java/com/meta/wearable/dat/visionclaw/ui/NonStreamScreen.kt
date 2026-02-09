@@ -50,8 +50,9 @@ import com.meta.wearable.dat.visionclaw.ui.components.CustomButton
 import com.meta.wearable.dat.visionclaw.wearables.WearablesUiState
 
 /**
- * Pre-streaming setup screen. Shown when registered but not yet streaming.
- * Provides options to start glasses streaming or phone camera mode.
+ * Pre-streaming setup screen. Always shown as the landing screen.
+ * When not registered: offers phone camera mode and glasses setup.
+ * When registered: offers glasses streaming and phone camera mode.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,6 +61,7 @@ fun NonStreamScreen(
     wearablesUiState: WearablesUiState,
     onStartStreaming: () -> Unit,
     onStartPhone: () -> Unit,
+    onConnectGlasses: () -> Unit,
     onDisconnect: () -> Unit,
     showGettingStartedSheet: Boolean,
     onDismissGettingStartedSheet: () -> Unit,
@@ -90,14 +92,25 @@ fun NonStreamScreen(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false }
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("Disconnect", color = Color.Red) },
-                        onClick = {
-                            showMenu = false
-                            onDisconnect()
-                        },
-                        enabled = wearablesUiState.registrationState is RegistrationState.Registered
-                    )
+                    if (wearablesUiState.isRegistered) {
+                        DropdownMenuItem(
+                            text = { Text("Disconnect", color = Color.Red) },
+                            onClick = {
+                                showMenu = false
+                                onDisconnect()
+                            },
+                            enabled = wearablesUiState.registrationState is RegistrationState.Registered
+                        )
+                    } else {
+                        DropdownMenuItem(
+                            text = { Text("Connect Glasses") },
+                            onClick = {
+                                showMenu = false
+                                onConnectGlasses()
+                            },
+                            enabled = wearablesUiState.registrationState !is RegistrationState.Registering
+                        )
+                    }
                 }
             }
 
@@ -118,7 +131,10 @@ fun NonStreamScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Stream Your Glasses Camera",
+                    text = if (wearablesUiState.isRegistered)
+                        "Stream Your Glasses Camera"
+                    else
+                        "Welcome to VisionClaw",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White
@@ -127,7 +143,10 @@ fun NonStreamScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Tap the Start streaming button to stream video from your glasses or use the camera button to take a photo from your glasses.",
+                    text = if (wearablesUiState.isRegistered)
+                        "Tap the Start streaming button to stream video from your glasses or use the camera button to take a photo from your glasses."
+                    else
+                        "Try the app instantly with your phone camera, or connect your Ray-Ban Meta glasses to stream from your point of view.",
                     fontSize = 15.sp,
                     color = Color.White,
                     textAlign = TextAlign.Center,
@@ -137,8 +156,8 @@ fun NonStreamScreen(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Waiting for device indicator
-            if (!wearablesUiState.hasActiveDevice) {
+            // Waiting for device indicator (only relevant after glasses are connected)
+            if (wearablesUiState.isRegistered && !wearablesUiState.hasActiveDevice) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
@@ -161,22 +180,41 @@ fun NonStreamScreen(
                 }
             }
 
-            // Phone mode button
-            CustomButton(
-                title = "Start on Phone",
-                style = ButtonStyle.SECONDARY,
-                onClick = onStartPhone
-            )
+            if (wearablesUiState.isRegistered) {
+                // Registered: glasses streaming is primary
+                CustomButton(
+                    title = "Start on Phone",
+                    style = ButtonStyle.SECONDARY,
+                    onClick = onStartPhone
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            // Glasses streaming button
-            CustomButton(
-                title = "Start streaming",
-                style = ButtonStyle.PRIMARY,
-                isDisabled = !wearablesUiState.hasActiveDevice,
-                onClick = onStartStreaming
-            )
+                CustomButton(
+                    title = "Start streaming",
+                    style = ButtonStyle.PRIMARY,
+                    isDisabled = !wearablesUiState.hasActiveDevice,
+                    onClick = onStartStreaming
+                )
+            } else {
+                // Not registered: phone mode is primary, offer glasses setup
+                val isRegistering = wearablesUiState.registrationState is RegistrationState.Registering
+
+                CustomButton(
+                    title = if (isRegistering) "Connecting..." else "Connect Ray-Ban Glasses",
+                    style = ButtonStyle.SECONDARY,
+                    isDisabled = isRegistering,
+                    onClick = onConnectGlasses
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                CustomButton(
+                    title = "Start on Phone",
+                    style = ButtonStyle.PRIMARY,
+                    onClick = onStartPhone
+                )
+            }
         }
     }
 
