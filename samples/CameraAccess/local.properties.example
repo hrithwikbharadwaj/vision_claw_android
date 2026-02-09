@@ -1,0 +1,19 @@
+# Copy this file to local.properties and fill in your values.
+# local.properties is gitignored and will NOT be committed.
+
+# Location of the Android SDK (auto-set by Android Studio)
+# sdk.dir=/Users/you/Library/Android/sdk
+
+# GitHub token for Meta DAT SDK (required, read:packages scope)
+# Get one at https://github.com/settings/tokens
+github_token=ghp_YOUR_TOKEN_HERE
+
+# Gemini API key (required)
+# Get one at https://aistudio.google.com/apikey
+gemini_api_key=YOUR_GEMINI_API_KEY
+
+# OpenClaw gateway config (optional — for agentic tool-calling)
+# openclaw_host=http://Your-Mac.local
+# openclaw_port=18789
+# openclaw_hook_token=your-hook-token
+# openclaw_gateway_token=your-gateway-token

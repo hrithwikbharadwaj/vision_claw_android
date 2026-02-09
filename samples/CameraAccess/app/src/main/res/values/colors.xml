@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_primary">#0078FF</color>
+    <color name="destructive_background">#3DFF3B30</color>
+    <color name="destructive_foreground">#FF3B30</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

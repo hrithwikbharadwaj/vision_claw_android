@@ -1,0 +1,15 @@
+# Secrets
+local.properties
+
+# Build
+.gradle/
+build/
+*.iml
+
+# IDE
+.idea/
+.DS_Store
+
+# Native
+.externalNativeBuild/
+.cxx/
