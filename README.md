@@ -6,7 +6,8 @@ A real-time AI assistant for Meta Ray-Ban smart glasses on Android. See what you
 
 Built on [Meta Wearables DAT SDK (Android)](https://github.com/facebook/meta-wearables-dat-android) + [Gemini Live API](https://ai.google.dev/gemini-api/docs/live) + [OpenClaw](https://github.com/nichochar/openclaw) (optional).
 
-Found this [tweet]([url](https://x.com/_seanliu/status/2019881437378592862?s=20)) randomly which was in [Swift]( https://github.com/sseanliu/VisionClaw) and decided to build that for Android Devices. 
+Found this [tweet](https://x.com/_seanliu/status/2019881437378592862?s=20) randomly, which was implemented in [Swift](https://github.com/sseanliu/VisionClaw), and decided to build that for Android devices.
+
 ## What It Does
 
 Put on your glasses, tap the AI button, and talk:
